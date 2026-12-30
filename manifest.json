@@ -2,7 +2,7 @@
   "name": "График работы смены №1 — 2027",
   "short_name": "График 2027",
   "description": "График смен 3/2: ночная, вечерняя, дневная",
-  "start_url": "grafik_2027.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
