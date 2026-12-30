@@ -35,7 +35,8 @@
       --weekend: #5a3a3a;
       --weekend-t: #f0c0c0;
 
-      --header-h: 116px;
+      /* Высота фиксированной части (шапка + фильтры) */
+      --fixed-h: 168px;
       --today-red: #ff2d2d;
     }
 
@@ -75,7 +76,7 @@
 
     body {
       padding: 0;
-      padding-top: var(--header-h);
+      padding-top: var(--fixed-h);
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -84,15 +85,13 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* ОБЩАЯ ФИКСИРОВАННАЯ ЗОНА: ШАПКА + ФИЛЬТРЫ */
     .topbar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 100;
-      background: var(--card);
-      border-bottom: 1px solid var(--line-strong);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
       transition: background .3s ease;
     }
 
@@ -226,25 +225,18 @@
       white-space: nowrap;
     }
 
-    .wrap {
-      max-width: 1600px;
-      margin: 14px auto 0;
-      background: var(--card);
-      border-radius: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
-      overflow: hidden;
-      transition: background .3s ease;
-    }
-
+    /* ФИЛЬТРЫ — ТОЖЕ ФИКСИРОВАНЫ */
     .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       padding: 10px 14px;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--line-strong);
       background: var(--card);
       font-size: 12px;
       align-items: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+      transition: background .3s ease;
     }
 
     .legend label {
@@ -340,6 +332,16 @@
       color: var(--text);
       border-color: var(--line-strong);
       transform: translateY(-1px);
+    }
+
+    .wrap {
+      max-width: 1600px;
+      margin: 14px auto 0;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+      overflow: hidden;
+      transition: background .3s ease;
     }
 
     .table-wrap {
@@ -471,7 +473,6 @@
       filter: saturate(1.05) brightness(1.05);
     }
 
-    /* ЯРКАЯ КРАСНАЯ РАМКА ДЛЯ ТЕКУЩЕГО ДНЯ */
     td.today-cell {
       box-shadow:
         inset 0 0 0 3px var(--today-red),
@@ -484,11 +485,11 @@
 
       0%,
       100% {
-        box-shadow: inset 0 0 0 3px #ff2d2d, 0 0 10px rgba(255, 45, 45, .55);
+        box-shadow: inset 0 0 0 3px #ff2d2d, 0 0 10px rgba(255, 45, 45, .55)
       }
 
       50% {
-        box-shadow: inset 0 0 0 3px #ff6b6b, 0 0 22px rgba(255, 45, 45, .95);
+        box-shadow: inset 0 0 0 3px #ff6b6b, 0 0 22px rgba(255, 45, 45, .95)
       }
     }
 
@@ -524,11 +525,11 @@
 
     @media (max-width: 900px) {
       :root {
-        --header-h: 150px;
+        --fixed-h: 250px;
       }
 
       body {
-        padding-top: var(--header-h)
+        padding-top: var(--fixed-h)
       }
 
       .head h1 {
@@ -721,10 +722,8 @@
       </span>
       <span class="today-date" id="todayDate"></span>
     </div>
-  </header>
 
-  <div class="wrap">
-
+    <!-- ФИЛЬТРЫ ПЕРЕЕХАЛИ ВНУТРЬ ФИКСИРОВАННОЙ ШАПКИ -->
     <div class="legend">
       <label title="Ночная смена">
         <input type="checkbox" id="chk-s1" data-type="s1">
@@ -748,7 +747,9 @@
       </label>
       <button class="reset-btn" id="resetBtn" type="button" title="Сбросить все фильтры">✕ Сбросить</button>
     </div>
+  </header>
 
+  <div class="wrap">
     <div class="table-wrap">
       <table id="grafik">
         <thead>
@@ -761,7 +762,6 @@
         <tbody id="body"></tbody>
       </table>
     </div>
-
   </div>
 
   <script>
@@ -874,7 +874,6 @@
           td.textContent = val
         }
 
-        // Подсветка сегодняшней даты (если год совпадает с 2027)
         if (todayY === year && todayM === monthIndex[month] && todayD === d) {
           td.classList.add("today-cell")
         }
@@ -900,7 +899,6 @@
       chip.classList.remove("shift-s1", "shift-s3", "shift-s2", "shift-off")
 
       if (todayY !== year) {
-        // Если сейчас не 2027 — просто показываем, что график на 2027
         chipIcon.textContent = "ℹ️"
         chipText.textContent = `График на ${year} год`
         countBox.textContent = `Сегодня: ${dateStr}`
@@ -940,8 +938,8 @@
       const cell = document.querySelector("td.today-cell")
       if (!cell) return
 
-      const header = document.querySelector(".topbar")
-      const offset = (header?.offsetHeight || 0) + 12
+      const topbar = document.querySelector(".topbar")
+      const offset = (topbar?.offsetHeight || 0) + 12
 
       const isMobile = window.matchMedia("(max-width: 900px)").matches
 

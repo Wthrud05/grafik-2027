@@ -1,4 +1,4 @@
-const CACHE = 'grafik-2027-v'
+const CACHE = 'grafik-2027-v3'
 const ASSETS = ['./index.html', 'manifest.json', 'icon-192.png', 'icon-512.png']
 
 self.addEventListener('install', (e) => {
