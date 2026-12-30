@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#2F4F4F">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="График 2027">
@@ -33,6 +34,9 @@
       --off-t: #a8c0c0;
       --weekend: #5a3a3a;
       --weekend-t: #f0c0c0;
+
+      --header-h: 116px;
+      --today-red: #ff2d2d;
     }
 
     html[data-theme="light"] {
@@ -70,9 +74,8 @@
     }
 
     body {
-      padding: 16px;
-      padding-top: calc(16px + env(safe-area-inset-top));
-      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      padding: 0;
+      padding-top: var(--header-h);
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -81,18 +84,20 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .wrap {
-      max-width: 1600px;
-      margin: 0 auto;
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
       background: var(--card);
-      border-radius: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
-      overflow: hidden;
+      border-bottom: 1px solid var(--line-strong);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
       transition: background .3s ease;
     }
 
     .head {
-      padding: 14px 16px;
+      padding: 10px 14px;
       background: linear-gradient(135deg, var(--head), var(--head2));
       display: flex;
       align-items: center;
@@ -108,12 +113,12 @@
     }
 
     .head .title-icon {
-      font-size: 22px
+      font-size: 20px
     }
 
     .head h1 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       line-height: 1.25
     }
@@ -140,6 +145,95 @@
 
     .theme-toggle .ico {
       font-size: 14px
+    }
+
+    .today-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    .today-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .today-chip .icon {
+      font-size: 14px
+    }
+
+    .today-chip.shift-s1 {
+      border-color: var(--night);
+      color: var(--night-t);
+      background: var(--night)
+    }
+
+    .today-chip.shift-s3 {
+      border-color: var(--evening);
+      color: var(--evening-t);
+      background: var(--evening)
+    }
+
+    .today-chip.shift-s2 {
+      border-color: var(--morning);
+      color: var(--morning-t);
+      background: var(--morning)
+    }
+
+    .today-chip.shift-off {
+      border-color: var(--off-t);
+      color: var(--off-t);
+      background: var(--bg)
+    }
+
+    .today-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px dashed var(--line-strong);
+      color: var(--muted);
+      background: transparent;
+      white-space: nowrap;
+    }
+
+    .today-count b {
+      color: var(--text)
+    }
+
+    .today-count .icon {
+      font-size: 14px
+    }
+
+    .today-date {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .wrap {
+      max-width: 1600px;
+      margin: 14px auto 0;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+      overflow: hidden;
+      transition: background .3s ease;
     }
 
     .legend {
@@ -377,6 +471,27 @@
       filter: saturate(1.05) brightness(1.05);
     }
 
+    /* ЯРКАЯ КРАСНАЯ РАМКА ДЛЯ ТЕКУЩЕГО ДНЯ */
+    td.today-cell {
+      box-shadow:
+        inset 0 0 0 3px var(--today-red),
+        0 0 14px rgba(255, 45, 45, .7) !important;
+      z-index: 5;
+      animation: pulseToday 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseToday {
+
+      0%,
+      100% {
+        box-shadow: inset 0 0 0 3px #ff2d2d, 0 0 10px rgba(255, 45, 45, .55);
+      }
+
+      50% {
+        box-shadow: inset 0 0 0 3px #ff6b6b, 0 0 22px rgba(255, 45, 45, .95);
+      }
+    }
+
     table.show-s1 td.s1 {
       box-shadow: inset 0 0 0 2px var(--night-t);
       z-index: 4
@@ -407,20 +522,40 @@
       z-index: 4
     }
 
-    /* Мобильная версия */
     @media (max-width: 900px) {
+      :root {
+        --header-h: 150px;
+      }
+
       body {
-        padding: 8px;
-        padding-top: calc(8px + env(safe-area-inset-top));
-        padding-bottom: calc(8px + env(safe-area-inset-bottom))
+        padding-top: var(--header-h)
       }
 
       .head h1 {
-        font-size: 15px
+        font-size: 14px
       }
 
       .head {
-        padding: 12px
+        padding: 10px 12px
+      }
+
+      .today-bar {
+        padding: 6px 10px;
+        gap: 6px;
+        font-size: 11px
+      }
+
+      .today-chip,
+      .today-count {
+        padding: 4px 9px;
+        font-size: 11px
+      }
+
+      .today-date {
+        margin-left: 0;
+        width: 100%;
+        text-align: right;
+        padding-top: 2px
       }
 
       .legend {
@@ -435,6 +570,10 @@
 
       .reset-btn {
         margin-left: 0
+      }
+
+      .wrap {
+        margin: 10px 8px 0
       }
 
       table,
@@ -517,18 +656,26 @@
       body {
         background: #fff;
         padding: 0;
-        color: #000
+        color: #000;
+        padding-top: 0
+      }
+
+      .topbar {
+        position: static;
+        box-shadow: none
       }
 
       .wrap {
         box-shadow: none;
         border-radius: 0;
-        background: #fff
+        background: #fff;
+        margin: 0
       }
 
       .legend,
       .theme-toggle,
-      .reset-btn {
+      .reset-btn,
+      .today-bar {
         display: none
       }
 
@@ -550,8 +697,8 @@
 </head>
 
 <body>
-  <div class="wrap">
 
+  <header class="topbar">
     <div class="head">
       <div class="title">
         <div class="title-icon">🗓️</div>
@@ -562,6 +709,21 @@
         <span id="themeLabel">Тёмная</span>
       </button>
     </div>
+
+    <div class="today-bar">
+      <span class="today-chip" id="todayShift">
+        <span class="icon" id="todayShiftIcon">⏳</span>
+        <span id="todayShiftText">Загрузка…</span>
+      </span>
+      <span class="today-count" id="todayCount">
+        <span class="icon">📅</span>
+        <span id="todayCountText">…</span>
+      </span>
+      <span class="today-date" id="todayDate"></span>
+    </div>
+  </header>
+
+  <div class="wrap">
 
     <div class="legend">
       <label title="Ночная смена">
@@ -632,6 +794,34 @@
       data[monthNames[m]] = arr
     }
 
+    function getValueForDate(date) {
+      const y = date.getFullYear()
+      const m = date.getMonth()
+      const d = date.getDate()
+      if (y !== year) return null
+      return data[monthNames[m]]?.[d - 1] ?? null
+    }
+
+    function describeValue(val) {
+      if (val === "1") return { text: "Ночная смена", icon: "🌙", cls: "shift-s1" }
+      if (val === "3") return { text: "Вечерняя смена", icon: "🌇", cls: "shift-s3" }
+      if (val === "2") return { text: "Дневная смена", icon: "🌞", cls: "shift-s2" }
+      return { text: "Выходной", icon: "🛌", cls: "shift-off" }
+    }
+
+    function findNearest(date, wantOff) {
+      for (let i = 1; i <= 60; i++) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + i)
+        if (d.getFullYear() !== year) break
+        const v = getValueForDate(d)
+        if (v === null) break
+        const isOff = v === "В"
+        if (wantOff && isOff) return { days: i, date: d }
+        if (!wantOff && !isOff) return { days: i, date: d }
+      }
+      return null
+    }
+
     const daysRow = document.getElementById("days")
     for (let d = 1; d <= 31; d++) {
       const th = document.createElement("th")
@@ -651,6 +841,12 @@
       return wd === 0 || wd === 6
     }
 
+    /* НАСТОЯЩАЯ ТЕКУЩАЯ ДАТА */
+    const TODAY = new Date()
+    const todayY = TODAY.getFullYear()
+    const todayM = TODAY.getMonth()
+    const todayD = TODAY.getDate()
+
     const tbody = document.getElementById("body")
     Object.entries(data).forEach(([month, cells]) => {
       const tr = document.createElement("tr")
@@ -664,6 +860,7 @@
         const td = document.createElement("td")
         const val = cells[d - 1] ?? ""
         td.dataset.day = d
+        td.dataset.month = month
 
         if (val === "") {
           td.className = "empty"
@@ -676,11 +873,105 @@
           if (isWeekend(month, d)) td.classList.add("weekend")
           td.textContent = val
         }
+
+        // Подсветка сегодняшней даты (если год совпадает с 2027)
+        if (todayY === year && todayM === monthIndex[month] && todayD === d) {
+          td.classList.add("today-cell")
+        }
+
         tr.appendChild(td)
       }
       tbody.appendChild(tr)
     })
 
+    function updateTodayPanel() {
+      const d = TODAY
+
+      const dateStr = d.toLocaleDateString("ru-RU", {
+        weekday: "short", day: "numeric", month: "long", year: "numeric"
+      })
+      document.getElementById("todayDate").textContent = dateStr
+
+      const chip = document.getElementById("todayShift")
+      const chipIcon = document.getElementById("todayShiftIcon")
+      const chipText = document.getElementById("todayShiftText")
+      const countBox = document.getElementById("todayCountText")
+
+      chip.classList.remove("shift-s1", "shift-s3", "shift-s2", "shift-off")
+
+      if (todayY !== year) {
+        // Если сейчас не 2027 — просто показываем, что график на 2027
+        chipIcon.textContent = "ℹ️"
+        chipText.textContent = `График на ${year} год`
+        countBox.textContent = `Сегодня: ${dateStr}`
+        return
+      }
+
+      const val = data[monthNames[todayM]]?.[todayD - 1]
+      const desc = describeValue(val)
+      chipIcon.textContent = desc.icon
+      chipText.textContent = desc.text
+      chip.classList.add(desc.cls)
+
+      const isOff = val === "В"
+      if (isOff) {
+        const next = findNearest(d, false)
+        if (next) {
+          const dd = next.date.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })
+          countBox.innerHTML = `Выходной · до смены <b>${next.days} дн.</b> (${dd})`
+        } else {
+          countBox.textContent = "Выходной"
+        }
+      } else {
+        const next = findNearest(d, true)
+        if (next) {
+          const dd = next.date.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })
+          countBox.innerHTML = `До выходного <b>${next.days} дн.</b> (${dd})`
+        } else {
+          countBox.textContent = "До выходного: —"
+        }
+      }
+    }
+
+    updateTodayPanel()
+
+    /* ---------- Автоскролл к сегодняшней дате ---------- */
+    function scrollToToday(behavior = "smooth") {
+      const cell = document.querySelector("td.today-cell")
+      if (!cell) return
+
+      const header = document.querySelector(".topbar")
+      const offset = (header?.offsetHeight || 0) + 12
+
+      const isMobile = window.matchMedia("(max-width: 900px)").matches
+
+      let target = cell
+      if (isMobile) {
+        const monthCell = cell.parentElement?.querySelector("td.month")
+        if (monthCell) target = monthCell
+      }
+
+      const rect = target.getBoundingClientRect()
+      const top = rect.top + window.scrollY - offset
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      window.scrollTo({
+        top,
+        behavior: reduceMotion ? "auto" : behavior
+      })
+    }
+
+    window.addEventListener("load", () => {
+      requestAnimationFrame(() => setTimeout(() => scrollToToday("smooth"), 60))
+    })
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        requestAnimationFrame(() => scrollToToday("smooth"))
+      }
+    })
+
+    /* ---------- Фильтры ---------- */
     const table = document.getElementById("grafik")
     const checkboxes = document.querySelectorAll(".legend input[type=checkbox]")
     const allCells = () => Array.from(table.querySelectorAll("tbody td:not(.month)"))
@@ -708,6 +999,7 @@
       applyFilters()
     })
 
+    /* ---------- Тема ---------- */
     const root = document.documentElement
     const btn = document.getElementById("themeToggle")
     const ico = document.getElementById("themeIco")
@@ -735,13 +1027,7 @@
       setTheme(cur === "dark" ? "light" : "dark")
     })
 
-    /* PWA: регистрация service worker */
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => { })
-      })
-    }
-
+    /* ---------- PWA ---------- */
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js", { scope: "./" })
