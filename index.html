@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="График 2027">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <title>График работы смены №1 на 2027 год</title>
+  <title>График работы смены №1</title>
   <style>
     :root {
       --bg: #2F4F4F;
@@ -35,7 +35,6 @@
       --weekend: #5a3a3a;
       --weekend-t: #f0c0c0;
 
-      /* Высота фиксированной части (шапка + фильтры) */
       --fixed-h: 168px;
       --today-red: #ff2d2d;
     }
@@ -81,18 +80,34 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      transition: background .3s ease, color .3s ease;
+      transition: background .35s ease, color .35s ease;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ОБЩАЯ ФИКСИРОВАННАЯ ЗОНА: ШАПКА + ФИЛЬТРЫ */
+    .topbar,
+    .head,
+    .today-bar,
+    .legend,
+    .wrap,
+    .today-chip,
+    .today-count,
+    .legend label,
+    .dot,
+    table,
+    th,
+    td,
+    .reset-btn,
+    .theme-toggle {
+      transition: background .35s ease, color .35s ease, border-color .35s ease,
+        box-shadow .35s ease, transform .2s ease, filter .2s ease;
+    }
+
     .topbar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 100;
-      transition: background .3s ease;
     }
 
     .head {
@@ -122,6 +137,149 @@
       line-height: 1.25
     }
 
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .year-dd {
+      position: relative;
+      display: inline-block
+    }
+
+    .year-dd-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px 6px 11px;
+      min-width: 92px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .08);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+      transition: background .2s, border-color .2s, box-shadow .2s, transform .15s;
+    }
+
+    .year-dd-btn:hover {
+      background: rgba(255, 255, 255, .14);
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .year-dd-btn:focus-visible {
+      box-shadow: 0 0 0 2px rgba(106, 90, 205, .45);
+    }
+
+    .year-dd.open .year-dd-btn {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, .14);
+    }
+
+    .year-dd-ico {
+      font-size: 13px;
+      line-height: 1
+    }
+
+    .year-dd-label {
+      margin-right: 2px
+    }
+
+    .year-dd-arrow {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--muted);
+      transition: transform .2s ease;
+    }
+
+    .year-dd.open .year-dd-arrow {
+      transform: rotate(180deg)
+    }
+
+    .year-dd-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: auto;
+      z-index: 200;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      min-width: 110px;
+      max-height: 132px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--card);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+      transform-origin: top left;
+      transform: scale(.96) translateY(-4px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .16s ease, transform .16s ease, visibility .16s;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) transparent;
+    }
+
+    .year-dd-menu::-webkit-scrollbar {
+      width: 8px
+    }
+
+    .year-dd-menu::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    .year-dd-menu::-webkit-scrollbar-thumb {
+      background: var(--line-strong);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    .year-dd.open .year-dd-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    .year-dd-item {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      cursor: pointer;
+      transition: background .15s, color .15s, transform .1s;
+    }
+
+    .year-dd-item+.year-dd-item {
+      margin-top: 2px
+    }
+
+    .year-dd-item:hover {
+      background: rgba(255, 255, 255, .1)
+    }
+
+    .year-dd-item:active {
+      transform: scale(.97)
+    }
+
+    .year-dd-item.selected {
+      background: var(--night);
+      color: #fff;
+    }
+
     .theme-toggle {
       display: inline-flex;
       align-items: center;
@@ -134,7 +292,6 @@
       cursor: pointer;
       font-size: 12px;
       user-select: none;
-      transition: transform .2s, background .2s;
     }
 
     .theme-toggle:hover {
@@ -225,7 +382,6 @@
       white-space: nowrap;
     }
 
-    /* ФИЛЬТРЫ — ТОЖЕ ФИКСИРОВАНЫ */
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -236,7 +392,6 @@
       font-size: 12px;
       align-items: center;
       box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
-      transition: background .3s ease;
     }
 
     .legend label {
@@ -250,7 +405,6 @@
       cursor: pointer;
       user-select: none;
       color: var(--muted);
-      transition: transform .2s, box-shadow .2s, background .2s, border-color .2s;
     }
 
     .legend label:hover {
@@ -324,7 +478,6 @@
       color: var(--muted);
       cursor: pointer;
       font-size: 12px;
-      transition: background .2s, color .2s, border-color .2s, transform .2s;
     }
 
     .reset-btn:hover {
@@ -341,7 +494,6 @@
       border-radius: 14px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
       overflow: hidden;
-      transition: background .3s ease;
     }
 
     .table-wrap {
@@ -363,10 +515,6 @@
       text-align: center;
       padding: 4px 2px;
       position: relative;
-      transition: transform .16s cubic-bezier(.2, .8, .2, 1),
-        box-shadow .16s ease,
-        filter .16s ease,
-        background .25s ease;
       overflow: hidden;
     }
 
@@ -475,22 +623,9 @@
 
     td.today-cell {
       box-shadow:
-        inset 0 0 0 3px var(--today-red),
-        0 0 14px rgba(255, 45, 45, .7) !important;
+        inset 0 0 0 2px rgba(255, 45, 45, .9),
+        0 0 10px rgba(255, 45, 45, .35) !important;
       z-index: 5;
-      animation: pulseToday 2s ease-in-out infinite;
-    }
-
-    @keyframes pulseToday {
-
-      0%,
-      100% {
-        box-shadow: inset 0 0 0 3px #ff2d2d, 0 0 10px rgba(255, 45, 45, .55)
-      }
-
-      50% {
-        box-shadow: inset 0 0 0 3px #ff6b6b, 0 0 22px rgba(255, 45, 45, .95)
-      }
     }
 
     table.show-s1 td.s1 {
@@ -538,6 +673,34 @@
 
       .head {
         padding: 10px 12px
+      }
+
+      .head-right {
+        gap: 6px
+      }
+
+      .year-dd {
+        width: auto;
+      }
+
+      .year-dd-btn {
+        width: 110px;
+        justify-content: center;
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+
+      .year-dd-menu {
+        left: 0;
+        right: auto;
+        width: 110px;
+        min-width: 0;
+        max-height: 150px;
+      }
+
+      .year-dd-item {
+        padding: 10px 12px;
+        font-size: 13px;
       }
 
       .today-bar {
@@ -676,7 +839,8 @@
       .legend,
       .theme-toggle,
       .reset-btn,
-      .today-bar {
+      .today-bar,
+      .year-dd {
         display: none
       }
 
@@ -703,27 +867,48 @@
     <div class="head">
       <div class="title">
         <div class="title-icon">🗓️</div>
-        <h1>График работы смены №1 на 2027 год</h1>
+        <h1 id="pageTitle">График работы смены №1</h1>
       </div>
-      <button class="theme-toggle" id="themeToggle" type="button">
-        <span class="ico" id="themeIco">🌙</span>
-        <span id="themeLabel">Тёмная</span>
-      </button>
+      <div class="head-right">
+        <div class="year-dd" id="yearDD">
+          <button class="year-dd-btn" id="yearBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="year-dd-ico">📅</span>
+            <span class="year-dd-label" id="yearLabel"></span>
+            <span class="year-dd-arrow">▾</span>
+          </button>
+          <ul class="year-dd-menu" id="yearMenu" role="listbox" aria-label="Год">
+            <li class="year-dd-item" role="option" data-year="2026">2026</li>
+            <li class="year-dd-item" role="option" data-year="2027">2027</li>
+            <li class="year-dd-item" role="option" data-year="2028">2028</li>
+            <li class="year-dd-item" role="option" data-year="2029">2029</li>
+            <li class="year-dd-item" role="option" data-year="2030">2030</li>
+            <li class="year-dd-item" role="option" data-year="2031">2031</li>
+            <li class="year-dd-item" role="option" data-year="2032">2032</li>
+            <li class="year-dd-item" role="option" data-year="2033">2033</li>
+            <li class="year-dd-item" role="option" data-year="2034">2034</li>
+            <li class="year-dd-item" role="option" data-year="2035">2035</li>
+            <li class="year-dd-item" role="option" data-year="2036">2036</li>
+          </ul>
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button">
+          <span class="ico" id="themeIco">🌙</span>
+          <span id="themeLabel">Тёмная</span>
+        </button>
+      </div>
     </div>
 
-    <div class="today-bar">
+    <div class="today-bar" id="todayBar">
       <span class="today-chip" id="todayShift">
         <span class="icon" id="todayShiftIcon">⏳</span>
-        <span id="todayShiftText">Загрузка…</span>
+        <span id="todayShiftText"></span>
       </span>
       <span class="today-count" id="todayCount">
         <span class="icon">📅</span>
-        <span id="todayCountText">…</span>
+        <span id="todayCountText"></span>
       </span>
       <span class="today-date" id="todayDate"></span>
     </div>
 
-    <!-- ФИЛЬТРЫ ПЕРЕЕХАЛИ ВНУТРЬ ФИКСИРОВАННОЙ ШАПКИ -->
     <div class="legend">
       <label title="Ночная смена">
         <input type="checkbox" id="chk-s1" data-type="s1">
@@ -765,63 +950,73 @@
   </div>
 
   <script>
-    const year = 2027
-    function monthDays(m) { return new Date(year, m + 1, 0).getDate() }
-    const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-      "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
-
+    /* ---------- Конфиг цикла ---------- */
     const cycle = [
       "1", "1", "1", "В", "В", "В",
       "3", "3", "3", "В", "В",
       "2", "2", "2", "В"
     ]
+    const startIndex = 2
 
-    const seq = []
-    while (seq.length < 366) {
-      for (const v of cycle) {
-        seq.push(v)
-        if (seq.length >= 366) break
+    const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+      "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
+    const monthIndex = {
+      "Январь": 0, "Февраль": 1, "Март": 2, "Апрель": 3, "Май": 4, "Июнь": 5,
+      "Июль": 6, "Август": 7, "Сентябрь": 8, "Октябрь": 9, "Ноябрь": 10, "Декабрь": 11
+    }
+
+    const TODAY = new Date()
+
+    let currentYear = 2027
+    let data = {}
+
+    /* ---------- Генерация таблицы на год ---------- */
+    function buildYear(year) {
+      const seq = []
+      const baseDate = new Date(2027, 0, 1)
+      const targetDate = new Date(year, 0, 1)
+      const diffDays = Math.round((targetDate - baseDate) / 86400000)
+      let idx = ((startIndex + diffDays) % cycle.length + cycle.length) % cycle.length
+
+      const daysInYear = ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0) ? 366 : 365
+      while (seq.length < daysInYear) {
+        seq.push(cycle[idx % cycle.length])
+        idx++
       }
+
+      const res = {}
+      let pos = 0
+      for (let m = 0; m < 12; m++) {
+        const days = new Date(year, m + 1, 0).getDate()
+        const arr = []
+        for (let d = 0; d < days; d++) arr.push(seq[pos++] ?? "В")
+        while (arr.length < 31) arr.push("")
+        res[monthNames[m]] = arr
+      }
+      return res
     }
 
-    const data = {}
-    let pos = 0
-    for (let m = 0; m < 12; m++) {
-      const days = monthDays(m)
-      const arr = []
-      for (let d = 0; d < days; d++) arr.push(seq[pos++] ?? "В")
-      while (arr.length < 31) arr.push("")
-      data[monthNames[m]] = arr
-    }
-
+    /* Значение смены для конкретной даты через цикл — работает для любого года */
     function getValueForDate(date) {
       const y = date.getFullYear()
       const m = date.getMonth()
       const d = date.getDate()
-      if (y !== year) return null
-      return data[monthNames[m]]?.[d - 1] ?? null
+
+      const baseDate = new Date(2027, 0, 1)
+      const target = new Date(y, m, d)
+      const diffDays = Math.round((target - baseDate) / 86400000)
+      const idx = ((startIndex + diffDays) % cycle.length + cycle.length) % cycle.length
+      return cycle[idx]
     }
 
-    function describeValue(val) {
-      if (val === "1") return { text: "Ночная смена", icon: "🌙", cls: "shift-s1" }
-      if (val === "3") return { text: "Вечерняя смена", icon: "🌇", cls: "shift-s3" }
-      if (val === "2") return { text: "Дневная смена", icon: "🌞", cls: "shift-s2" }
-      return { text: "Выходной", icon: "🛌", cls: "shift-off" }
+    function isWeekend(year, month, day) {
+      if (!day) return false
+      const date = new Date(year, monthIndex[month], day)
+      const wd = date.getDay()
+      return wd === 0 || wd === 6
     }
 
-    function findNearest(date, wantOff) {
-      for (let i = 1; i <= 60; i++) {
-        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + i)
-        if (d.getFullYear() !== year) break
-        const v = getValueForDate(d)
-        if (v === null) break
-        const isOff = v === "В"
-        if (wantOff && isOff) return { days: i, date: d }
-        if (!wantOff && !isOff) return { days: i, date: d }
-      }
-      return null
-    }
-
+    /* ---------- Таблица ---------- */
     const daysRow = document.getElementById("days")
     for (let d = 1; d <= 31; d++) {
       const th = document.createElement("th")
@@ -829,83 +1024,101 @@
       daysRow.appendChild(th)
     }
 
-    const monthIndex = {
-      "Январь": 0, "Февраль": 1, "Март": 2, "Апрель": 3, "Май": 4, "Июнь": 5,
-      "Июль": 6, "Август": 7, "Сентябрь": 8, "Октябрь": 9, "Ноябрь": 10, "Декабрь": 11
-    }
+    function makeCell(val, day, month) {
+      const td = document.createElement("td")
+      td.dataset.day = day
+      td.dataset.month = month
 
-    function isWeekend(month, day) {
-      if (!day) return false
-      const date = new Date(year, monthIndex[month], day)
-      const wd = date.getDay()
-      return wd === 0 || wd === 6
-    }
-
-    /* НАСТОЯЩАЯ ТЕКУЩАЯ ДАТА */
-    const TODAY = new Date()
-    const todayY = TODAY.getFullYear()
-    const todayM = TODAY.getMonth()
-    const todayD = TODAY.getDate()
-
-    const tbody = document.getElementById("body")
-    Object.entries(data).forEach(([month, cells]) => {
-      const tr = document.createElement("tr")
-
-      const tdMonth = document.createElement("td")
-      tdMonth.className = "month"
-      tdMonth.textContent = month
-      tr.appendChild(tdMonth)
-
-      for (let d = 1; d <= 31; d++) {
-        const td = document.createElement("td")
-        const val = cells[d - 1] ?? ""
-        td.dataset.day = d
-        td.dataset.month = month
-
-        if (val === "") {
-          td.className = "empty"
-        } else if (val === "В") {
-          td.classList.add("off")
-          if (isWeekend(month, d)) td.classList.add("weekend")
-          td.textContent = "В"
-        } else {
-          td.classList.add("s" + val)
-          if (isWeekend(month, d)) td.classList.add("weekend")
-          td.textContent = val
-        }
-
-        if (todayY === year && todayM === monthIndex[month] && todayD === d) {
-          td.classList.add("today-cell")
-        }
-
-        tr.appendChild(td)
+      if (val === "") {
+        td.className = "empty"
+      } else if (val === "В") {
+        td.classList.add("off")
+        if (isWeekend(currentYear, month, day)) td.classList.add("weekend")
+        td.textContent = "В"
+      } else {
+        td.classList.add("s" + val)
+        if (isWeekend(currentYear, month, day)) td.classList.add("weekend")
+        td.textContent = val
       }
-      tbody.appendChild(tr)
-    })
+
+      const todayY = TODAY.getFullYear()
+      if (todayY === currentYear && TODAY.getMonth() === monthIndex[month] && TODAY.getDate() === day) {
+        td.classList.add("today-cell")
+      }
+      return td
+    }
+
+    function renderTable() {
+      data = buildYear(currentYear)
+
+      document.getElementById("pageTitle").textContent =
+        `График работы смены №1 · ${currentYear}`
+
+      const tbody = document.getElementById("body")
+      tbody.innerHTML = ""
+
+      Object.entries(data).forEach(([month, cells]) => {
+        const tr = document.createElement("tr")
+
+        const tdMonth = document.createElement("td")
+        tdMonth.className = "month"
+        tdMonth.textContent = month
+        tr.appendChild(tdMonth)
+
+        for (let d = 1; d <= 31; d++) {
+          tr.appendChild(makeCell(cells[d - 1] ?? "", d, month))
+        }
+        tbody.appendChild(tr)
+      })
+
+      applyFilters()
+      updateTodayPanel()
+    }
+
+    /* ---------- Панель «Сегодня» ---------- */
+    function describeValue(val) {
+      if (val === "1") return { text: "Ночная смена", icon: "🌙", cls: "shift-s1" }
+      if (val === "3") return { text: "Вечерняя смена", icon: "🌇", cls: "shift-s3" }
+      if (val === "2") return { text: "Дневная смена", icon: "🌞", cls: "shift-s2" }
+      return { text: "Выходной", icon: "🛌", cls: "shift-off" }
+    }
+
+    /* Ищем ближайший выходной/смену без ограничения годом — через границу года */
+    function findNearest(date, wantOff) {
+      for (let i = 1; i <= 60; i++) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + i)
+        const v = getValueForDate(d)
+        const isOff = v === "В"
+        if (wantOff && isOff) return { days: i, date: d }
+        if (!wantOff && !isOff) return { days: i, date: d }
+      }
+      return null
+    }
 
     function updateTodayPanel() {
-      const d = TODAY
-
-      const dateStr = d.toLocaleDateString("ru-RU", {
-        weekday: "short", day: "numeric", month: "long", year: "numeric"
-      })
-      document.getElementById("todayDate").textContent = dateStr
-
+      const bar = document.getElementById("todayBar")
       const chip = document.getElementById("todayShift")
       const chipIcon = document.getElementById("todayShiftIcon")
       const chipText = document.getElementById("todayShiftText")
       const countBox = document.getElementById("todayCountText")
+      const dateEl = document.getElementById("todayDate")
 
       chip.classList.remove("shift-s1", "shift-s3", "shift-s2", "shift-off")
 
-      if (todayY !== year) {
-        chipIcon.textContent = "ℹ️"
-        chipText.textContent = `График на ${year} год`
-        countBox.textContent = `Сегодня: ${dateStr}`
+      const todayY = TODAY.getFullYear()
+      if (todayY !== currentYear) {
+        bar.style.display = "none"
         return
       }
+      bar.style.display = "flex"
 
-      const val = data[monthNames[todayM]]?.[todayD - 1]
+      const d = TODAY
+      const dateStr = d.toLocaleDateString("ru-RU", {
+        weekday: "short", day: "numeric", month: "long", year: "numeric"
+      })
+      dateEl.textContent = dateStr
+
+      const val = getValueForDate(d)
       const desc = describeValue(val)
       chipIcon.textContent = desc.icon
       chipText.textContent = desc.text
@@ -931,9 +1144,7 @@
       }
     }
 
-    updateTodayPanel()
-
-    /* ---------- Автоскролл к сегодняшней дате ---------- */
+    /* ---------- Автоскролл ---------- */
     function scrollToToday(behavior = "smooth") {
       const cell = document.querySelector("td.today-cell")
       if (!cell) return
@@ -959,20 +1170,10 @@
       })
     }
 
-    window.addEventListener("load", () => {
-      requestAnimationFrame(() => setTimeout(() => scrollToToday("smooth"), 60))
-    })
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        requestAnimationFrame(() => scrollToToday("smooth"))
-      }
-    })
-
     /* ---------- Фильтры ---------- */
     const table = document.getElementById("grafik")
     const checkboxes = document.querySelectorAll(".legend input[type=checkbox]")
-    const allCells = () => Array.from(table.querySelectorAll("tbody td:not(.month)"))
+    const allCells = () => Array.from(table.querySelectorAll("tbody td:not(.month):not(.empty)"))
 
     function applyFilters() {
       const active = Array.from(checkboxes).filter(c => c.checked)
@@ -995,6 +1196,66 @@
     document.getElementById("resetBtn").addEventListener("click", () => {
       checkboxes.forEach(c => c.checked = false)
       applyFilters()
+    })
+
+    /* ---------- Dropdown года ---------- */
+    const yearDD = document.getElementById("yearDD")
+    const yearBtn = document.getElementById("yearBtn")
+    const yearLabel = document.getElementById("yearLabel")
+    const yearMenu = document.getElementById("yearMenu")
+
+    const YEAR_ITEMS = Array.from(yearMenu.querySelectorAll(".year-dd-item"))
+    const AVAILABLE_YEARS = YEAR_ITEMS.map(el => Number(el.dataset.year))
+
+    function pickDefaultYear() {
+      const y = TODAY.getFullYear()
+      if (AVAILABLE_YEARS.includes(y)) return y
+      const min = Math.min(...AVAILABLE_YEARS)
+      const max = Math.max(...AVAILABLE_YEARS)
+      return y < min ? min : max
+    }
+
+    function setYearDropdownOpen(open) {
+      yearDD.classList.toggle("open", open)
+      yearBtn.setAttribute("aria-expanded", open ? "true" : "false")
+
+      if (open) {
+        const sel = yearMenu.querySelector(".year-dd-item.selected")
+        if (sel) {
+          requestAnimationFrame(() => {
+            sel.scrollIntoView({ block: "nearest" })
+          })
+        }
+      }
+    }
+
+    function selectYear(year) {
+      currentYear = Number(year)
+      yearLabel.textContent = String(currentYear)
+      YEAR_ITEMS.forEach(el => {
+        el.classList.toggle("selected", Number(el.dataset.year) === currentYear)
+      })
+      renderTable()
+      requestAnimationFrame(() => scrollToToday("smooth"))
+    }
+
+    yearBtn.addEventListener("click", (e) => {
+      e.stopPropagation()
+      setYearDropdownOpen(!yearDD.classList.contains("open"))
+    })
+
+    yearMenu.addEventListener("click", (e) => {
+      const item = e.target.closest(".year-dd-item")
+      if (!item) return
+      selectYear(item.dataset.year)
+      setYearDropdownOpen(false)
+    })
+
+    document.addEventListener("click", (e) => {
+      if (!yearDD.contains(e.target)) setYearDropdownOpen(false)
+    })
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setYearDropdownOpen(false)
     })
 
     /* ---------- Тема ---------- */
@@ -1023,6 +1284,20 @@
     btn.addEventListener("click", () => {
       const cur = root.getAttribute("data-theme")
       setTheme(cur === "dark" ? "light" : "dark")
+    })
+
+    /* ---------- Старт ---------- */
+    currentYear = pickDefaultYear()
+    selectYear(currentYear)
+
+    window.addEventListener("load", () => {
+      requestAnimationFrame(() => setTimeout(() => scrollToToday("smooth"), 60))
+    })
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        requestAnimationFrame(() => scrollToToday("smooth"))
+      }
     })
 
     /* ---------- PWA ---------- */
