@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2F4F4F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="График 2027">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>График работы смены №1 на 2027 год</title>
+  <style>
+    :root {
+      --bg: #2F4F4F;
+      --card: #263f3f;
+      --text: #e8f0f0;
+      --muted: #9bb3b3;
+      --line: #3d5a5a;
+      --line-strong: #5a7a7a;
+      --head: #1f3636;
+      --head2: #2a4747;
+
+      --night: #6A5ACD;
+      --night-t: #ffffff;
+      --evening: #CD853F;
+      --evening-t: #2b1600;
+      --morning: #F0E68C;
+      --morning-t: #3d3600;
+
+      --off: #3a5555;
+      --off-t: #a8c0c0;
+      --weekend: #5a3a3a;
+      --weekend-t: #f0c0c0;
+    }
+
+    html[data-theme="light"] {
+      --bg: #F0FFF0;
+      --card: #ffffff;
+      --text: #1d2a2a;
+      --muted: #5f7373;
+      --line: #c7d9d9;
+      --line-strong: #9bb3b3;
+      --head: #dcefdc;
+      --head2: #c8e3c8;
+
+      --night: #6A5ACD;
+      --night-t: #ffffff;
+      --evening: #CD853F;
+      --evening-t: #2b1600;
+      --morning: #F0E68C;
+      --morning-t: #3d3600;
+
+      --off: #eef7ee;
+      --off-t: #8aa09a;
+      --weekend: #f3dede;
+      --weekend-t: #8f4b4b;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden
+    }
+
+    body {
+      padding: 16px;
+      padding-top: calc(16px + env(safe-area-inset-top));
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .3s ease, color .3s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap {
+      max-width: 1600px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+      overflow: hidden;
+      transition: background .3s ease;
+    }
+
+    .head {
+      padding: 14px 16px;
+      background: linear-gradient(135deg, var(--head), var(--head2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .head .title {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .head .title-icon {
+      font-size: 22px
+    }
+
+    .head h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .08);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      user-select: none;
+      transition: transform .2s, background .2s;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, .16)
+    }
+
+    .theme-toggle .ico {
+      font-size: 14px
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      font-size: 12px;
+      align-items: center;
+    }
+
+    .legend label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      cursor: pointer;
+      user-select: none;
+      color: var(--muted);
+      transition: transform .2s, box-shadow .2s, background .2s, border-color .2s;
+    }
+
+    .legend label:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, .18);
+    }
+
+    .legend input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none
+    }
+
+    .dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      line-height: 1;
+      border: 1px solid rgba(0, 0, 0, .2);
+    }
+
+    .dot.s1 {
+      background: var(--night);
+      color: var(--night-t)
+    }
+
+    .dot.s3 {
+      background: var(--evening);
+      color: var(--evening-t)
+    }
+
+    .dot.s2 {
+      background: var(--morning);
+      color: var(--morning-t)
+    }
+
+    .dot.off {
+      background: var(--off);
+      color: var(--off-t)
+    }
+
+    .dot.we {
+      background: var(--weekend);
+      color: var(--weekend-t)
+    }
+
+    .legend input:checked+.dot {
+      outline: 2px solid var(--text);
+      outline-offset: 1px
+    }
+
+    .legend label:has(input:checked) {
+      color: var(--text);
+      border-color: var(--line-strong);
+      font-weight: 600;
+    }
+
+    .reset-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      transition: background .2s, color .2s, border-color .2s, transform .2s;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 255, 255, .08);
+      color: var(--text);
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .table-wrap {
+      overflow: visible;
+      background: var(--card)
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 11px;
+      border: 1px solid var(--line-strong);
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      text-align: center;
+      padding: 4px 2px;
+      position: relative;
+      transition: transform .16s cubic-bezier(.2, .8, .2, 1),
+        box-shadow .16s ease,
+        filter .16s ease,
+        background .25s ease;
+      overflow: hidden;
+    }
+
+    thead th {
+      background: var(--head);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 10px;
+    }
+
+    thead tr:nth-child(2) th {
+      background: var(--head2)
+    }
+
+    th.month,
+    td.month {
+      background: var(--card);
+      font-weight: 700;
+      text-align: left;
+      padding-left: 8px;
+      color: var(--text);
+      border-right: 2px solid var(--line-strong);
+      width: 70px;
+    }
+
+    thead th.month {
+      background: var(--head);
+      text-align: left
+    }
+
+    tbody tr:nth-child(even) td:not(.month) {
+      filter: brightness(.97)
+    }
+
+    td.off {
+      color: var(--off-t);
+      background: var(--off) !important;
+      font-weight: 500;
+      font-size: 10px;
+    }
+
+    td.s1 {
+      background: var(--night) !important;
+      color: var(--night-t);
+      font-weight: 800
+    }
+
+    td.s3 {
+      background: var(--evening) !important;
+      color: var(--evening-t);
+      font-weight: 800
+    }
+
+    td.s2 {
+      background: var(--morning) !important;
+      color: var(--morning-t);
+      font-weight: 800
+    }
+
+    td.s1::after {
+      content: "🌙";
+      display: block;
+      font-size: 10px;
+      line-height: 1;
+      margin-top: 1px;
+      opacity: .95
+    }
+
+    td.s2::after {
+      content: "🌞";
+      display: block;
+      font-size: 10px;
+      line-height: 1;
+      margin-top: 1px;
+      opacity: .95
+    }
+
+    td.s3::after {
+      content: "🌇";
+      display: block;
+      font-size: 10px;
+      line-height: 1;
+      margin-top: 1px;
+      opacity: .95
+    }
+
+    td.weekend {
+      box-shadow: inset 0 0 0 2px rgba(160, 100, 100, .35)
+    }
+
+    td.weekend.off {
+      color: var(--weekend-t);
+      background: var(--weekend) !important
+    }
+
+    td.empty {
+      background: repeating-linear-gradient(45deg, var(--card), var(--card) 4px, var(--line) 4px, var(--line) 8px);
+    }
+
+    td:hover:not(.month):not(.empty) {
+      transform: scale(1.12);
+      z-index: 6;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, .35), 0 0 0 1px var(--line-strong);
+      filter: saturate(1.05) brightness(1.05);
+    }
+
+    table.show-s1 td.s1 {
+      box-shadow: inset 0 0 0 2px var(--night-t);
+      z-index: 4
+    }
+
+    table.show-s2 td.s2 {
+      box-shadow: inset 0 0 0 2px var(--morning-t);
+      z-index: 4
+    }
+
+    table.show-s3 td.s3 {
+      box-shadow: inset 0 0 0 2px var(--evening-t);
+      z-index: 4
+    }
+
+    table.show-off td.off {
+      box-shadow: inset 0 0 0 2px var(--off-t);
+      z-index: 4
+    }
+
+    table.dimmed td:not(.month):not(.selected) {
+      opacity: .3;
+      filter: grayscale(.35)
+    }
+
+    td.selected {
+      opacity: 1 !important;
+      z-index: 4
+    }
+
+    /* Мобильная версия */
+    @media (max-width: 900px) {
+      body {
+        padding: 8px;
+        padding-top: calc(8px + env(safe-area-inset-top));
+        padding-bottom: calc(8px + env(safe-area-inset-bottom))
+      }
+
+      .head h1 {
+        font-size: 15px
+      }
+
+      .head {
+        padding: 12px
+      }
+
+      .legend {
+        padding: 8px 10px;
+        gap: 6px;
+        font-size: 11px
+      }
+
+      .legend label {
+        padding: 4px 8px
+      }
+
+      .reset-btn {
+        margin-left: 0
+      }
+
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      table {
+        border: none
+      }
+
+      thead {
+        display: none
+      }
+
+      tbody tr {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+        gap: 4px;
+        padding: 8px;
+        margin: 0 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+      }
+
+      tbody td {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 2px;
+        font-size: 11px;
+        min-height: 44px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      tbody td.month {
+        grid-column: 1 / -1;
+        text-align: left;
+        border: none;
+        border-bottom: 1px solid var(--line-strong);
+        border-radius: 0;
+        padding: 4px 2px 6px;
+        margin-bottom: 2px;
+        width: auto;
+        font-size: 13px;
+        color: var(--muted);
+        background: transparent;
+      }
+
+      tbody td:not(.month)::before {
+        content: attr(data-day);
+        font-size: 9px;
+        opacity: .7;
+        line-height: 1;
+        margin-bottom: 2px;
+      }
+
+      tbody td.empty {
+        display: none
+      }
+
+      td:hover:not(.month) {
+        transform: none;
+        box-shadow: none
+      }
+
+      tbody tr:nth-child(even) td:not(.month) {
+        filter: none
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        color: #000
+      }
+
+      .wrap {
+        box-shadow: none;
+        border-radius: 0;
+        background: #fff
+      }
+
+      .legend,
+      .theme-toggle,
+      .reset-btn {
+        display: none
+      }
+
+      table {
+        font-size: 9px
+      }
+
+      thead th {
+        background: #eee;
+        color: #000
+      }
+
+      table.dimmed td {
+        opacity: 1 !important;
+        filter: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <div class="head">
+      <div class="title">
+        <div class="title-icon">🗓️</div>
+        <h1>График работы смены №1 на 2027 год</h1>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button">
+        <span class="ico" id="themeIco">🌙</span>
+        <span id="themeLabel">Тёмная</span>
+      </button>
+    </div>
+
+    <div class="legend">
+      <label title="Ночная смена">
+        <input type="checkbox" id="chk-s1" data-type="s1">
+        <i class="dot s1">🌙</i>Ночная
+      </label>
+      <label title="Вечерняя смена">
+        <input type="checkbox" id="chk-s3" data-type="s3">
+        <i class="dot s3">🌇</i>Вечерняя
+      </label>
+      <label title="Дневная смена">
+        <input type="checkbox" id="chk-s2" data-type="s2">
+        <i class="dot s2">🌞</i>Дневная
+      </label>
+      <label title="Выходной">
+        <input type="checkbox" id="chk-off" data-type="off">
+        <i class="dot off">🛌</i>Выходной
+      </label>
+      <label title="Суббота / Воскресенье">
+        <input type="checkbox" id="chk-we" data-type="we">
+        <i class="dot we">🗓️</i>Сб / Вс
+      </label>
+      <button class="reset-btn" id="resetBtn" type="button" title="Сбросить все фильтры">✕ Сбросить</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="grafik">
+        <thead>
+          <tr>
+            <th class="month" rowspan="2">Месяц</th>
+            <th colspan="31">Дни месяца</th>
+          </tr>
+          <tr id="days"></tr>
+        </thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    const year = 2027
+    function monthDays(m) { return new Date(year, m + 1, 0).getDate() }
+    const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+      "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
+
+    const cycle = [
+      "1", "1", "1", "В", "В", "В",
+      "3", "3", "3", "В", "В",
+      "2", "2", "2", "В"
+    ]
+
+    const seq = []
+    while (seq.length < 366) {
+      for (const v of cycle) {
+        seq.push(v)
+        if (seq.length >= 366) break
+      }
+    }
+
+    const data = {}
+    let pos = 0
+    for (let m = 0; m < 12; m++) {
+      const days = monthDays(m)
+      const arr = []
+      for (let d = 0; d < days; d++) arr.push(seq[pos++] ?? "В")
+      while (arr.length < 31) arr.push("")
+      data[monthNames[m]] = arr
+    }
+
+    const daysRow = document.getElementById("days")
+    for (let d = 1; d <= 31; d++) {
+      const th = document.createElement("th")
+      th.textContent = d
+      daysRow.appendChild(th)
+    }
+
+    const monthIndex = {
+      "Январь": 0, "Февраль": 1, "Март": 2, "Апрель": 3, "Май": 4, "Июнь": 5,
+      "Июль": 6, "Август": 7, "Сентябрь": 8, "Октябрь": 9, "Ноябрь": 10, "Декабрь": 11
+    }
+
+    function isWeekend(month, day) {
+      if (!day) return false
+      const date = new Date(year, monthIndex[month], day)
+      const wd = date.getDay()
+      return wd === 0 || wd === 6
+    }
+
+    const tbody = document.getElementById("body")
+    Object.entries(data).forEach(([month, cells]) => {
+      const tr = document.createElement("tr")
+
+      const tdMonth = document.createElement("td")
+      tdMonth.className = "month"
+      tdMonth.textContent = month
+      tr.appendChild(tdMonth)
+
+      for (let d = 1; d <= 31; d++) {
+        const td = document.createElement("td")
+        const val = cells[d - 1] ?? ""
+        td.dataset.day = d
+
+        if (val === "") {
+          td.className = "empty"
+        } else if (val === "В") {
+          td.classList.add("off")
+          if (isWeekend(month, d)) td.classList.add("weekend")
+          td.textContent = "В"
+        } else {
+          td.classList.add("s" + val)
+          if (isWeekend(month, d)) td.classList.add("weekend")
+          td.textContent = val
+        }
+        tr.appendChild(td)
+      }
+      tbody.appendChild(tr)
+    })
+
+    const table = document.getElementById("grafik")
+    const checkboxes = document.querySelectorAll(".legend input[type=checkbox]")
+    const allCells = () => Array.from(table.querySelectorAll("tbody td:not(.month)"))
+
+    function applyFilters() {
+      const active = Array.from(checkboxes).filter(c => c.checked)
+      table.classList.remove("show-s1", "show-s2", "show-s3", "show-off")
+      allCells().forEach(td => td.classList.remove("selected"))
+      if (active.length === 0) { table.classList.remove("dimmed"); return }
+      table.classList.add("dimmed")
+      active.forEach(chk => {
+        const type = chk.dataset.type
+        if (type === "we") {
+          allCells().forEach(td => { if (td.classList.contains("weekend")) td.classList.add("selected") })
+        } else {
+          table.classList.add("show-" + type)
+          allCells().forEach(td => { if (td.classList.contains(type)) td.classList.add("selected") })
+        }
+      })
+    }
+    checkboxes.forEach(chk => chk.addEventListener("change", applyFilters))
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      checkboxes.forEach(c => c.checked = false)
+      applyFilters()
+    })
+
+    const root = document.documentElement
+    const btn = document.getElementById("themeToggle")
+    const ico = document.getElementById("themeIco")
+    const label = document.getElementById("themeLabel")
+
+    function setTheme(theme) {
+      root.setAttribute("data-theme", theme)
+      if (theme === "dark") {
+        ico.textContent = "🌙"
+        label.textContent = "Тёмная"
+        document.querySelector('meta[name="theme-color"]').content = "#2F4F4F"
+      } else {
+        ico.textContent = "☀️"
+        label.textContent = "Светлая"
+        document.querySelector('meta[name="theme-color"]').content = "#F0FFF0"
+      }
+      localStorage.setItem("grafik-theme", theme)
+    }
+
+    const saved = localStorage.getItem("grafik-theme")
+    setTheme(saved || "dark")
+
+    btn.addEventListener("click", () => {
+      const cur = root.getAttribute("data-theme")
+      setTheme(cur === "dark" ? "light" : "dark")
+    })
+
+    /* PWA: регистрация service worker */
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => { })
+      })
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" })
+          .then(reg => console.log("SW registered:", reg))
+          .catch(err => console.error("SW error:", err))
+      })
+    }
+  </script>
+</body>
+
+</html>
